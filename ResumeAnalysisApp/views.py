@@ -1,11 +1,12 @@
+import os
+import pymysql
+DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
 from django.shortcuts import render
 from django.template import RequestContext
 from django.contrib import messages
-import pymysql
 from django.http import HttpResponse
 from django.core.files.storage import FileSystemStorage
 import datetime
-import os
 from datetime import date
 import numpy as np
 import matplotlib.pyplot as mplt
@@ -46,7 +47,7 @@ def SignupAction(request):
         address = request.POST.get('t5', False)
         
         status = 'none'
-        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         with con:
             cur = con.cursor()
             cur.execute("select username from signup where username = '"+username+"'")
@@ -56,7 +57,7 @@ def SignupAction(request):
                     status = 'Given Username already exists'
                     break
         if status == 'none':
-            db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+            db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
             db_cursor = db_connection.cursor()
             student_sql_query = "INSERT INTO signup(username,password,contact_no,email_id,address) VALUES('"+username+"','"+password+"','"+contact+"','"+email+"','"+address+"')"
             db_cursor.execute(student_sql_query)
@@ -73,7 +74,7 @@ def UserLoginAction(request):
         option = 0
         username = request.POST.get('username', False)
         password = request.POST.get('password', False)
-        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         with con:
             cur = con.cursor()
             cur.execute("select * FROM signup")
@@ -122,7 +123,7 @@ def FeedbackAction(request):
         today = date.today()
         feedback = request.POST.get('t1', False)
         rank = request.POST.get('t2', False)
-        db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         db_cursor = db_connection.cursor()
         student_sql_query = "INSERT INTO feedback(username,feedback,feedback_date,feedback_rank) VALUES('"+uname+"','"+feedback+"','"+str(today)+"','"+rank+"')"
         db_cursor.execute(student_sql_query)
@@ -144,7 +145,7 @@ def PostJobsAction(request):
         today = date.today()
         status = 'none'
         job_id = 0
-        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         with con:
             cur = con.cursor()
             cur.execute("select count(job_id) from postjob")
@@ -152,7 +153,7 @@ def PostJobsAction(request):
             for row in rows:
                 job_id = row[0]
         job_id = job_id + 1
-        db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         db_cursor = db_connection.cursor()
         student_sql_query = "INSERT INTO postjob(job_id,job_name,job_details,skills,post_date,company_name,salary) VALUES('"+str(job_id)+"','"+job+"','"+details+"','"+skills+"','"+str(today)+"','"+company+"','"+salary+"')"
         db_cursor.execute(student_sql_query)
@@ -170,7 +171,7 @@ def ViewFeedback(request):
         output+='<td><font size="" color="black">Feedback Date</td>'
         output+='<td><font size="" color="black">Feedback Rank</td></tr>'
         rank = []
-        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         with con:
             cur = con.cursor()
             cur.execute("select * FROM feedback")
@@ -193,7 +194,7 @@ def ViewFeedback(request):
 def getScore(job_id, skills):
     require_skills = None
     score = 0
-    con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+    con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
     with con:
         cur = con.cursor()
         cur.execute("select skills FROM postjob where job_id='"+job_id+"'")
@@ -230,7 +231,7 @@ def UploadResumeAction(request):
         score = getScore(job_id, skills)
         data = str(data)
         data = data.replace("'", "")
-        db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        db_connection = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         db_cursor = db_connection.cursor()
         student_sql_query = "INSERT INTO upload_resume(job_id,username,resume_name,upload_date,resume_json,resume_score) VALUES('"+str(job_id)+"','"+uname+"','"+fname+"','"+str(today)+"','"+str(data)+"','"+str(score)+"')"
         db_cursor.execute(student_sql_query)
@@ -262,7 +263,7 @@ def ViewJobs(request):
         output+='<td><font size="" color="black">Tips</td>'
         output+='<td><font size="" color="black">Upload Result</td></tr>'
         rank = []
-        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+        con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
         with con:
             cur = con.cursor()
             cur.execute("select * FROM postjob")
@@ -290,7 +291,7 @@ def ViewJobs(request):
 #         output+='<td><font size="" color="black">Resume JSON Data</td>'
 #         output+='<td><font size="" color="black">Resume Score</td></tr>'
 #         rank = []
-#         con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = '8187041349@bhu', database = 'resumeanalysis',charset='utf8')
+#         con = pymysql.connect(host='127.0.0.1',port = 3306,user = 'root', password = DB_PASSWORD, database = 'resumeanalysis',charset='utf8')
 #         with con:
 #             cur = con.cursor()
 #             cur.execute("select * FROM upload_resume")
@@ -318,7 +319,7 @@ def ViewScore(request):
         output += '<th><font size="" color="black">Resume JSON Data</font></th>'
         output += '<th><font size="" color="black">Resume Score</font></th></tr>'
 
-        con = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='8187041349@bhu', database='resumeanalysis', charset='utf8')
+        con = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=DB_PASSWORD, database='resumeanalysis', charset='utf8')
 
         try:
             with con:
